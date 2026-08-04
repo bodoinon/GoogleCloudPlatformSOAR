@@ -1,0 +1,101 @@
+\chapter{BACKGROUND KNOWLEDGE}
+
+\section{Security Orchestration, Automation, and Response (SOAR)}
+
+\subsection{Definition of SOAR}
+
+SOAR stands for Security Orchestration, Automation, and Response. It is a security methodology that helps organizations connect security tools, automate repetitive tasks, and respond to incidents more quickly and systematically. In a traditional Security Operations Center, analysts typically manually check alerts, gather information from multiple tools, and decide on appropriate action. This process is time-consuming and can cause delays when too many alerts occur simultaneously. SOAR addresses this by integrating multiple security functions into a single workflow. It can receive alerts, gather relevant information, apply response logic, and trigger actions such as notification, isolation, or incident ticketing. In this project, SOAR is implemented as an event driven process, receiving results from Google Cloud, normalizing events, selecting a playbook, calling response steps, and submitting incidents.
+
+\section{Serverless Computing}
+
+\subsection{Definition of serverless}
+
+According to Google Cloud documentation, Cloud Run is a fully managed platform for running code, functions, or containers on Google's scalable infrastructure, while Cloud Workflows is a fully managed orchestration platform that is serverless, scales up as needed, and does not charge while idle \cite{gcp-run,gcp-workflows}. Based on these official product definitions, serverless computing in this thesis means that infrastructure management, scaling, and much of the runtime operation are handled by the cloud provider instead of the developer.
+
+In this project, the serverless model is important because the SOAR platform is event driven. The system only needs to react when a security finding or audit event appears. For that reason, it is not necessary to keep many response services running all the time. Serverless services allow the platform to start quickly when an incident occurs, scale automatically when several events arrive together, and reduce idle cost when the environment is quiet.
+
+\section{Google Cloud Security Ecosystem}
+
+\subsection{Security Command Center}
+
+The Security Command Center is Google Cloud's centralized security and risk management service. It helps users detect, review, and manage security findings related to cloud assets, misconfigurations, vulnerabilities, and threats. A finding is a structured record describing the detected security issue, including information such as affected resources, category, severity, and time of event occurrence \cite{gcp-scc}.
+
+As a core component of Google Cloud security operations, the Security Command Center provides high level detection and visibility capabilities. It collects security signals from cloud resources and presents them as findings that security teams can investigate. Analyzing these findings helps to understand which resources are affected and the severity of the issue.
+
+In the proposed SOAR platform, the Security Command Center acts as one of the primary discovery sources. Its findings act as initial triggers for various automated scenarios. For example, high severity findings on Compute Engine such as cryptocurrency mining, malware, or backdoor activity can trigger a GCE prevention scenario. Threat findings during GKE runtime can trigger a GKE pod quarantine scenario, while Cloud SQL related findings can be used as input for a Cloud SQL abuse handling scenario.
+
+\subsection{Cloud Logging and Cloud Audit Logs}
+
+Cloud Logging is Google Cloud's managed logging service. It stores, queries, analyzes, and routes log data from Google Cloud services, applications, and infrastructure. Cloud Audit Logs are a specific type of log that records administrative activity, data access, system events, and policy denied events in a Google Cloud environment.
+
+Cloud Audit Logs reveal the actual API calls, identities, resources, and actions involved in each event. This makes them essential for investigation, correlation, and incident evidence preservation.
+
+In the SOAR platform, Cloud Audit Logs are particularly important for IAM, Cloud Storage, and Cloud SQL scenarios. For service account compromise detection, Audit Logs help identify risky IAM operations such as service account key creation, IAM policy changes, or other suspicious actions. In the Cloud Storage exfiltration scenario, they are used to analyze object read operations, suspicious access patterns, source IP addresses, and principals accessing the bucket. For Cloud SQL abuse, Audit Logs provide evidence of administrative operations, configuration changes, access modifications, or suspicious database related API calls. As a result, Cloud Audit Logs function both as a detection source and as a key evidence provider.
+
+\subsection{IAM and service accounts}
+
+Identity and Access Management (IAM) is Google Cloud's authorization system. It controls which identities can access which resources and what actions they are allowed to perform. Service accounts are special identities used by applications, virtual machines, workloads, and cloud services instead of human users.
+
+IAM and service accounts are fundamental to cloud security because most operations depend on permissions. If a service account has excessive privileges or if its key is exposed, an attacker may use it to access sensitive resources, perform lateral movement, or escalate privileges. Therefore, careful protection and monitoring of service accounts are essential.
+
+In the SOAR platform, IAM and service accounts play two important roles. First, they are part of the protected environment. The system monitors suspicious service account behavior, such as risky key creation, abnormal IAM policy changes, or the assignment of critical roles. When a compromise is detected, the response playbook can disable user managed service account keys and remove critical project level roles from the affected account. Second, response components require controlled permissions to call Google Cloud APIs, modify IAM policies, create forensic evidence, and perform containment actions. This separation is important because the platform must both defend identities and rely on carefully scoped identities to execute safe remediation.
+
+\subsection{Cloud Monitoring}
+
+Cloud Monitoring is Google Cloud's observability service. It collects metrics, monitors service behavior, and provides dashboards and alerts for cloud resources and applications. It helps users understand the health, performance, and operational status of their systems.
+
+Cloud Monitoring is mainly used for observability. It allows teams to visualize whether services are running correctly, whether workflows are executed as expected, and how operational metrics evolve over time.
+
+In the SOAR platform, Cloud Monitoring supports observation and evaluation after deployment. It helps visualize playbook executions, automated response actions, and approximate response times during testing. Through these capabilities, Cloud Monitoring provides operational evidence that the system processes events correctly and produces expected response outcomes.
+
+\section{Serverless Compute and Orchestration}
+
+\subsection{Cloud Functions}
+
+Google Cloud documents Cloud Run functions as the function deployment model inside Cloud Run. During deployment, source code is built into a container image and then deployed to Cloud Run as a service. The documentation also shows that a function can be triggered by Eventarc, Pub/Sub, or HTTP based triggers \cite{gcp-functions}.
+
+In this project, Cloud Functions is used in the sense of lightweight event driven functions for small response tasks. These functions are suitable for actions that must start quickly and complete in a short time, such as publishing alerts, forwarding events, or performing direct API based remediation steps. This makes them a good fit for simple responders in the SOAR platform.
+
+\subsection{Cloud Run}
+
+Google Cloud defines Cloud Run as a fully managed application platform for running code, functions, or containers on top of Google's highly scalable infrastructure. The service also scales automatically to more instances when traffic increases \cite{gcp-run}.
+
+In this project, Cloud Run is used for heavier response workers that are easier to package as containers. These workers perform actions such as resource isolation, forensic collection, and other security operations that may require custom dependencies, a controlled runtime, or more execution flexibility than a small function.
+
+\subsection{Pub/Sub}
+
+Google Cloud defines Pub/Sub as an asynchronous and scalable messaging service that decouples services producing messages from services processing those messages. The documentation also explains that Pub/Sub supports publishers and subscribers that communicate asynchronously instead of through direct RPC calls \cite{gcp-pubsub}.
+
+In this project, Pub/Sub is the buffer between detection and response. Findings and security events are published into topics, then consumed by downstream components without requiring the detection source and the response service to run at the same speed. This design improves stability, supports bursts of security events, and helps the SOAR pipeline continue operating during short periods of high load.
+
+\subsection{Eventarc}
+
+Google Cloud states that Eventarc lets users build event driven architectures without having to implement, customize, or maintain the underlying infrastructure. The documentation also describes Eventarc as a scalable, serverless, and fully managed eventing solution for routing messages from sources to targets \cite{gcp-eventarc}.
+
+In this project, Eventarc is the routing component that connects detection outputs to processing services. It listens for relevant cloud events, applies trigger based filtering, and sends those events to the correct next service. This reduces manual integration work and keeps the flow between detection and orchestration clean and event driven.
+
+\subsection{Cloud Workflows}
+
+Google Cloud defines Workflows as a fully managed orchestration platform that executes services in an order defined by the user. The documentation also notes that Workflows is serverless, scales up as needed, and can hold state, retry, poll, or wait for long running processes \cite{gcp-workflows}.
+
+In this project, Cloud Workflows is the main coordination engine of the SOAR platform. A single security incident often requires several ordered steps, such as reading the event, applying decision logic, calling the correct responder, preserving evidence, and notifying the SOC team. Cloud Workflows is used to keep these steps explicit, observable, and consistent across different playbooks.
+
+\section{Supporting Response Tools}
+
+\subsection{VirusTotal}
+
+VirusTotal is a threat intelligence service that checks indicators such as IP addresses, domains, file hashes, and URLs against multiple security engines.
+
+In this project, VirusTotal is used during the orchestration stage to enrich suspicious indicators. When an event contains an indicator, the SOAR platform queries VirusTotal and records how many engines mark it as malicious. This value is then added to the incident context and used in the rule based risk score.
+
+\subsection{AbuseIPDB}
+
+AbuseIPDB is an IP reputation service that provides abuse reports and confidence scores for suspicious IP addresses.
+
+In this project, AbuseIPDB is used to enrich events that contain a source IP address. The returned confidence score is added to the incident context and used as supporting evidence in the risk scoring process, especially for incidents involving suspicious remote access, IAM activity, or abnormal data access.
+
+\subsection{Slack and Jira}
+
+Slack and Jira are supporting tools used for communication and incident tracking in the Security Operations Center. Slack is a messaging platform used to send alerts and response notifications to the security team. Jira is an incident tracking platform used to create incident tickets and store basic response information.
+
+In this project, Slack notifies the SOC team when an incident is detected or when a response action is completed. Jira records the incident as a ticket so that analysts can review, track, and handle the case later.

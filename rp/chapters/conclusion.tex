@@ -1,0 +1,17 @@
+\chapter{CONCLUSION AND FUTURE WORK}
+
+\section{Conclusion}
+
+This thesis presented the design and implementation of a serverless SOAR platform for Google Cloud. The platform combines Security Command Center findings, Cloud Audit Logs, Eventarc, Pub/Sub, Cloud Workflows, Cloud Functions, Cloud Run, Slack, and Jira into one coordinated incident response pipeline. Instead of relying on disconnected manual actions, the project organizes detection, routing, containment, evidence preservation, and analyst notification into a structured workflow.
+
+The implementation shows that serverless security automation can be built in a practical and disciplined way. The platform supports multiple incident categories, including Compute Engine compromise, service account abuse, Cloud Storage exfiltration, GKE compromise, and Cloud SQL abuse. It also preserves operational visibility through monitoring, logging, and audit oriented outputs. As a result, the project demonstrates not only how to detect incidents, but also how to respond in a more consistent and reproducible manner.
+
+From the perspective of the thesis objectives, the project achieved four main outcomes. First, it built an event driven SOAR architecture tailored to Google Cloud. Second, it implemented modular response playbooks for several cloud threat scenarios. Third, it integrated automated containment and forensic preservation into the response flow. Fourth, it managed the platform through Infrastructure as Code, which makes the design easier to reproduce, review, and extend.
+
+\section{Future Work}
+
+Although the current implementation already provides a strong foundation, several directions remain for future work. One possible improvement is to strengthen the decision layer by refining incident enrichment and scoring so that the response logic can use richer context. Another direction is to improve human interaction by adding more advanced approval workflows, clearer incident summaries, and stronger case management support for analysts.
+
+Future work can also focus on broader evaluation. The current test campaign demonstrates the operational flow of the platform, but repeated experiments with exported metrics would provide stronger evidence for latency, reliability, and scalability. In addition, more playbooks could be added for other cloud services and attack patterns. This would make the platform more complete and more suitable for larger production environments.
+
+Overall, the project shows that a Google Cloud serverless architecture can be used to build a practical SOAR system with automated containment, forensic support, and analyst integration. With further refinement, the platform can evolve from a strong thesis prototype into a more mature cloud incident response solution.

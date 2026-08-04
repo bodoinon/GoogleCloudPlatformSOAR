@@ -1,0 +1,43 @@
+\frontchapter{ANNEX 1: PROJECT ARTIFACTS}
+
+\section{Repository Structure}
+
+\begin{verbatim}
+GCP-Serverless-SOAR/
+|-- src/
+|   |-- handlers.py
+|   |-- main.py
+|   |-- core/
+|   |-- integrations/
+|   |-- ml/
+|   `-- playbooks/
+|-- terraform/
+|   |-- modules/
+|   |-- environments/
+|   `-- workflows/
+|-- attack_simulation/
+|-- containers/
+|-- docs/
+|-- images/
+`-- tests/
+\end{verbatim}
+
+\section{Representative Event Types}
+
+\begin{table}[H]
+\centering
+\caption{Representative event classes handled by the platform}
+\begin{tabularx}{\textwidth}{p{4cm}p{4cm}X}
+\toprule
+\textbf{Source} & \textbf{Indicator} & \textbf{Typical response} \\
+\midrule
+Security Command Center & Malware or cryptomining finding on GCE & Isolation tag, service account detachment, SSH blocking, snapshot, stop instance \\
+IAM Audit Logs & Risky service account operation & Disable keys, remove critical roles, publish alert \\
+Storage Audit Logs & Suspicious read or listing pattern & Remove access, enable versioning, apply retention, create forensic record \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Dry Run Support}
+
+Several playbooks support a dry run or preview mode. This is an important operational safeguard because it allows analysts to inspect the planned remediation steps before any cloud side action is executed. The preview output is especially useful during initial deployment, tabletop exercises, or integration testing with production like identities.

@@ -1,0 +1,139 @@
+% !TEX TS-program = xelatex
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{
+  \setmainfont{Times New Roman}
+}{
+  \setmainfont{TeX Gyre Termes}
+}
+\usepackage[english]{babel}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{url}
+\usepackage{verbatim}
+
+\input{metadata}
+
+\graphicspath{{../images/}{../docs/}}
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.25\baselineskip}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\setlength{\headheight}{14pt}
+\setlength{\cftchapnumwidth}{3em}
+\setlength{\cftsecnumwidth}{3em}
+\setlength{\cftsubsecnumwidth}{4em}
+\addto\captionsenglish{
+  \renewcommand{\contentsname}{TABLE OF CONTENTS}
+  \renewcommand{\listfigurename}{LIST OF FIGURES}
+}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\renewcommand{\cftchapaftersnum}{/ }
+\renewcommand{\cftsecaftersnum}{. }
+\renewcommand{\cftsubsecaftersnum}{. }
+\renewcommand{\cftsubsubsecaftersnum}{. }
+\renewcommand{\cftchapdotsep}{\cftdotsep}
+
+\titleformat{\chapter}[hang]
+  {\normalfont\bfseries\fontsize{14}{18}\selectfont}
+  {\thechapter/}
+  {0.6em}
+  {\MakeUppercase}
+
+\titleformat{\section}
+  {\normalfont\bfseries\fontsize{12}{14}\selectfont}
+  {\thesection.}
+  {0.6em}
+  {}
+
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{12}{14}\selectfont}
+  {\thesubsection.}
+  {0.6em}
+  {}
+
+\titleformat{\subsubsection}
+  {\normalfont\itshape\fontsize{12}{14}\selectfont}
+  {\thesubsubsection.}
+  {0.6em}
+  {}
+
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+\hypersetup{
+  pdftitle={\ThesisTitle},
+  pdfauthor={\StudentName},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue
+}
+
+\newcommand{\frontchapter}[1]{%
+  \chapter*{#1}%
+  \addcontentsline{toc}{chapter}{#1}%
+}
+
+\begin{document}
+\pagenumbering{gobble}
+
+\input{chapters/titlepage}
+\clearpage
+\input{chapters/certification}
+
+\pagenumbering{Roman}
+\setcounter{page}{1}
+\tableofcontents
+\clearpage
+
+\input{chapters/declaration}
+\clearpage
+\input{chapters/acknowledgements}
+\clearpage
+\input{chapters/abbreviations}
+\clearpage
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+\listoffigures
+\clearpage
+\input{chapters/abstract}
+\clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/chapter1}
+\clearpage
+\input{chapters/chapter2}
+\clearpage
+\input{chapters/chapter3}
+\clearpage
+\input{chapters/chapter4}
+\clearpage
+\input{chapters/chapter5}
+\clearpage
+\input{chapters/conclusion}
+\clearpage
+\input{chapters/references}
+
+\end{document}

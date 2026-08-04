@@ -1,0 +1,66 @@
+\chapter{BACKGROUND KNOWLEDGE}
+
+\section{Security Orchestration, Automation, and Response (SOAR)}
+
+\subsection{Definition of SOAR}
+
+SOAR stands for Security Orchestration, Automation, and Response. It is a security approach that helps organizations connect security tools, automate repeated tasks, and respond to incidents in a faster and more organized way. In a traditional Security Operations Center, analysts often need to check alerts manually, collect information from many tools, and decide what action should be taken. This process takes time and may create delays when too many alerts appear at the same moment.
+
+SOAR helps solve this problem by bringing different security functions into one workflow. It can receive an alert, collect related information, apply response logic, and trigger actions such as notification, isolation, or ticket creation. Because of this, SOAR is useful for modern cloud environments where security events happen quickly and continuously.
+
+\section{Serverless Computing}
+
+\subsection{Definition of serverless}
+
+Serverless computing is a cloud model in which the cloud provider manages the infrastructure, runtime, and scaling process. This does not mean that servers do not exist. It means that developers do not need to manage the servers directly. They can focus on writing code and defining system logic.
+
+One important feature of serverless computing is automatic scaling. When more events arrive, the platform can increase resources automatically. When the workload becomes low, the resources can scale down. Another important feature is the pay as you go model. Users usually pay only for the actual usage, so there is little or no idle cost. For this thesis, serverless computing is suitable because the SOAR platform is event driven and does not need to keep many services running all the time.
+
+\section{Google Cloud Security Ecosystem}
+
+\subsection{Security Command Center}
+
+Security Command Center is one of the main security services in Google Cloud. It is used to collect and manage security findings from cloud resources. In this thesis, Security Command Center is an important detection source because it provides findings that can trigger the SOAR process \cite{gcp-scc}.
+
+\subsection{Cloud Logging and Cloud Audit Logs}
+
+Cloud Logging stores logs from cloud resources and applications. Cloud Audit Logs record administrative activities and API operations in the Google Cloud environment. These services are useful for security monitoring because they help track system behavior, user actions, and suspicious changes. They also support later investigation when an incident happens \cite{gcp-audit-logs}.
+
+\subsection{IAM and service accounts}
+
+Identity and Access Management, or IAM, controls who can access cloud resources and what actions they can perform. Service accounts are special identities used by applications and cloud services. In cloud security, service accounts are very important because they often have permissions to access sensitive resources. If a service account is misused or compromised, it can create a serious security risk \cite{gcp-iam,gcp-service-accounts}.
+
+\subsection{Cloud Monitoring}
+
+Cloud Monitoring is used to observe the health and performance of the system. In this thesis, it is used to watch security detections, playbook execution, automated actions, and response time. This service is also helpful when testing the system because it gives visual evidence of how the platform behaves during experiments \cite{gcp-monitoring}.
+
+\section{Serverless Compute and Orchestration}
+
+\subsection{Cloud Functions}
+
+Cloud Functions is a serverless compute service used to run small pieces of logic in response to events. It is suitable for security tasks that need fast execution and do not require a long running environment. In this thesis, Cloud Functions is used for lightweight response actions such as alert publication, quick remediation, and API based security operations \cite{gcp-functions}.
+
+\subsection{Cloud Run}
+
+Cloud Run is a serverless compute service that runs containerized applications. It can scale automatically based on incoming requests or events. In this thesis, Cloud Run is used for response workers that perform specific security actions such as isolation or forensic support \cite{gcp-run}.
+
+\subsection{Pub/Sub}
+
+Pub/Sub is a messaging service used to send and receive events asynchronously. It works as a queue between the detection layer and the response layer. This helps the system process security events in a more stable way, especially when many events arrive in a short time \cite{gcp-pubsub}.
+
+\subsection{Eventarc}
+
+Eventarc is an event routing service in Google Cloud. It can capture events from supported cloud services and send them to the correct target service. In this thesis, Eventarc helps move security events from the detection layer to the next processing stage \cite{gcp-eventarc}.
+
+\subsection{Cloud Workflows}
+
+Cloud Workflows is a service used to coordinate multi step processes. It is useful when one incident needs more than one action. For example, the system may need to evaluate severity, isolate a resource, create evidence, and send a notification. Cloud Workflows helps arrange these steps in the correct order \cite{gcp-workflows}.
+
+\section{Supporting Response Tools}
+
+\subsection{Slack and Jira}
+
+Slack and Jira are external supporting tools used in the response process. Slack is used to send alerts, incident notifications, and approval requests to the security team. Jira is used to create and manage incident tickets. These tools help connect the automated response platform with human operators and support later investigation.
+
+Overall, Cloud Functions, Cloud Run, Pub/Sub, Eventarc, and Cloud Workflows work well together in a serverless security platform. Pub/Sub receives and buffers events, Eventarc routes cloud events, Cloud Workflows coordinates the response logic, Cloud Functions handles fast response tasks, and Cloud Run executes heavier response actions. This combination is suitable for a cloud based SOAR system because it is flexible, scalable, and cost efficient \cite{gcp-functions,gcp-run,gcp-pubsub,gcp-eventarc,gcp-workflows}.
+

@@ -1,0 +1,175 @@
+\chapter{METHODOLOGY AND SYSTEM DESIGN}
+
+\section{System Architecture Overview}
+
+This chapter follows the end to end data flow of the proposed platform, from the attacker activity in a Google Cloud project to the final containment actions. The architecture is organized as a layered security pipeline so that each stage has a clear role in detection, event handling, decision making, and response execution.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{sequence diagram/system.pdf}}
+\caption{Overall architecture of the GCP Serverless SOAR system organized into four functional layers}
+\label{fig:ch3-system}
+\end{figure}
+
+Figure \ref{fig:ch3-system} presents the overall architecture of the proposed system. The processing flow starts when an attacker targets resources inside a Google Cloud project and generates security relevant logs. These logs then move through the Detection Layer, the Processing Layer, the Orchestrator Layer, and the Response Layer before the final alerts are sent to the SOC team.
+
+\subsection{Overall Data Flow}
+
+ The platform follows one continuous flow. First, attacker activity generates findings and audit records in the cloud environment. Second, the detection services expose these events to the internal security pipeline. Third, the processing layer routes and buffers them in an asynchronous way. Fourth, the orchestration layer evaluates the event context and selects the correct response path. Finally, the response layer applies containment actions and sends alerts to the SOC team.
+
+\subsection{Functional Layer Boundaries}
+
+The architecture is separated into four main system layers. The Detection Layer is responsible for collecting security evidence. The Processing Layer receives and buffers this evidence before it enters the decision logic. The Orchestrator Layer acts as the core control component of the platform. The Response Layer performs the final remediation and forensic actions. Human interaction is placed after the response stage through notification and ticketing channels such as Slack and Jira.
+
+\section{Detection and Processing Layer}
+
+\subsection{Detection Layer}
+
+The Detection Layer is the front line sensing layer of the platform. It continuously monitors the Google Cloud environment and provides the first input to the SOAR process.
+
+The first main detection source is Security Command Center. It generates findings when suspicious behavior is observed in cloud resources. Typical examples include remote code execution, malware execution, cryptomining activity, and abnormal workload behavior. Each finding carries information such as the affected resource, event category, timestamp, and severity.
+
+The second main detection source is Cloud Audit Logs. These logs record API calls and state changes inside the cloud project. They are especially important for identity related and data access incidents. In this project, Cloud Audit Logs are used to support the detection of service account compromise, IAM privilege changes, and suspicious large scale data access.
+
+From an environment boundary perspective, Security Command Center and Cloud Audit Logs act as the sensing components that monitor the Target Environment directly. In this thesis, the Target Environment includes the protected cloud resources such as Compute Engine, IAM related identities, GKE workloads, Cloud Storage, and Cloud SQL. The findings and audit records collected from this environment become the input data source for the internal GCP security processing layer.
+
+\subsection{Processing Layer}
+
+The platform does not forward detection events directly to the decision engine. Instead, it places a processing layer between the detection and orchestration stages. This layer acts as a buffer, helping the system remain stable when a large number of alerts arrive within a short period of time.
+
+Eventarc is responsible for receiving supported cloud events and forwarding them to the next stage. The events are then stored in Pub/Sub, which works as an asynchronous message queue. By using Pub/Sub, the platform can handle sudden spikes in alerts without losing messages and can continue processing events at a steady rate.
+
+Pub/Sub also supports fault tolerance through a Dead Letter Queue. If an event cannot be processed successfully after several retry attempts, it is moved to the DLQ instead of blocking the main processing pipeline. These failed events can later be reviewed and handled separately.
+
+The output of the Processing Layer is a structured event message that is delivered through Pub/Sub to the orchestration stage. Although the original event content is still kept in JSON format, it is packaged together with routing information and metadata required by the next component. This provides the Orchestrator with a consistent message format before the event is converted into the platform's internal incident schema.
+
+Overall, the Processing Layer improves scalability, fault tolerance, and data reliability. It also separates the detection components from the response logic, making the overall system easier to maintain and extend.
+\section{Orchestration and Scoring Engine}
+
+\subsection{Orchestration Layer}
+
+The Orchestrator Layer is the main control layer of the platform. It receives events from Pub/Sub, interprets their content, and decides how the system should continue. In this project, Cloud Workflows is used to coordinate the main security flow and to route the event toward alerting, remediation, or forensic processing.
+
+Instead of handling every event in the same way, the Orchestrator first passes it through a Unified Event Normalizer. In this project, the normalizer reads raw findings from Security Command Center and raw events from Cloud Audit Logs, then extracts the information required by the SOAR platform, such as the timestamp, resource name, resource type, source IP, actor, severity, and incident category. These fields are then combined into a single, standardized incident object that can be used consistently by the next processing stages.
+
+After normalization, the Incident Correlator determines whether the event should be treated as an individual alert or grouped with other related events. In this implementation, events are correlated when they come from the same suspicious source IP and occur within a 5 minute time window. For example, multiple IAM API requests or repeated suspicious Cloud Storage access events from the same IP are combined into a single incident. This approach reduces duplicate alerts and provides the scoring engine and Playbook Dispatcher with a clearer and more complete view of the incident.
+
+\subsection{Threat Intelligence and Rule Based Scoring Engine}
+
+After the event enters the orchestration stage, the project enriches suspicious indicators with external threat intelligence data. When the system receives a suspicious IP address or a related indicator, it sends RESTful API requests to external services such as VirusTotal and AbuseIPDB. The returned data is then added to the event context before the final risk score is calculated.
+
+The scoring engine uses a rule based weighted model on a scale from 0 to 100. In this project, the score is calculated with the following formula:
+
+\begin{quote}
+Risk Score = (VirusTotal malicious count * 2) + (AbuseIPDB confidence * 0.5) + (Initial severity * 3) + Context Boost
+\end{quote}
+
+The Context Boost is used when the incident contains stronger operational risk, such as a sensitive IAM modification, suspicious process behavior, or abnormal bulk data access. In this project, the scoring logic follows four main steps. First, the system counts how many engines in VirusTotal mark the indicator as malicious and multiplies that number by 2. Second, the AbuseIPDB confidence score is multiplied by 0.5 so that external abuse reputation contributes to the final result without dominating it. Third, the initial severity from the cloud detection source is multiplied by 3 to reflect the seriousness of the original event. Finally, the system adds a context boost when the incident contains extra operational risk. The raw score is capped at 100 before the decision threshold is applied. The capped value is then compared against the thresholds in Table \ref{tab:ch3-thresholds}. This design keeps the scoring process simple, transparent, and easy to review.
+
+The final score controls the next action of the workflow. If the score is below 40, the event is ignored to reduce noise. If the score is from 40 to 70, the event requires human review before stronger action is taken. If the score is above 70, the system triggers immediate automated containment. In this way, the Orchestrator Layer acts as the main decision engine of the SOAR platform.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{0.20\textwidth}|>{\centering\arraybackslash}p{0.28\textwidth}|p{0.38\textwidth}|}
+\hline
+\textbf{Score Range} & \textbf{Decision} & \textbf{Meaning} \\
+\hline
+Below 40 & Ignore & The event is recorded but not escalated in order to reduce false positives. \\
+\hline
+40 to 70 & Require approval & The event is prepared for response, but human confirmation is still required. \\
+\hline
+Above 70 & Auto isolate & The platform activates immediate automated containment. \\
+\hline
+\end{tabular}
+\caption{Rule based decision thresholds used by the orchestration layer}
+\label{tab:ch3-thresholds}
+\end{table}
+
+\subsection{Playbook Dispatcher}
+
+After the decision is made, the workflow passes the incident to the Playbook Dispatcher. The role of this component is to match the normalized and scored incident with the correct response path for the affected resource type.
+
+In this project, lightweight and fast actions can be handled through Cloud Functions, while heavier or longer running actions are handled through Cloud Run workers. This dispatch design separates quick remediation tasks from forensic or evidence related tasks and provides a natural transition to the next section, where the five main playbook scenarios are presented through separate sequence diagrams.
+
+\section{Data Sequence Diagrams}
+
+This section presents the sequence diagrams for the five main threat scenarios handled by the platform. Each diagram shows the exact movement of data and control from the detection source to the Orchestrator, and finally to the specific response actions executed by the workers.
+
+\subsection{Scenario 1: Compute Engine malware handling}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.10\textwidth]{\detokenize{sequence diagram/gce-sequence.pdf}}
+\caption{Sequence diagram for Compute Engine malware handling}
+\label{fig:ch3-gce-sequence}
+\end{figure}
+
+In this scenario, a malicious process such as ransomware or a cryptominer is detected on a Compute Engine instance. Security Command Center generates the initial high severity finding. Eventarc routes the finding into Pub/Sub, and Pub/Sub triggers the Cloud Workflows orchestration flow. The Orchestrator receives the event, evaluates the severity, and the Playbook Dispatcher selects the GCE response path.
+
+The automated response layer then applies a strict containment hierarchy through the Google Cloud control plane. It first isolates the VM by modifying its network tags and blocking project level SSH keys to cut off external command and control communication. Cloud Workflows then calls the Compute API to create a snapshot of the primary disk before stopping the instance. After the snapshot exists, a Cloud Run forensic worker receives the snapshot metadata and performs evidence analysis. Finally, the SOC team receives a comprehensive incident report through Slack and Jira.
+
+\subsection{Scenario 2: IAM identity compromise handling}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.10\textwidth]{\detokenize{sequence diagram/sa-compromise-sequence.pdf}}
+\caption{Sequence diagram for IAM service account compromise handling}
+\label{fig:ch3-sa-sequence}
+\end{figure}
+
+In this scenario, suspicious service account activity, such as unauthorized key creation or severe IAM policy modifications, is detected through Cloud Audit Logs. Eventarc routes the audit event into Pub/Sub, and Cloud Workflows receives the queued message as the Orchestrator input. The source IP and operational context are then enriched with external threat intelligence.
+
+Based on the calculated risk score, the workflow dynamically branches into three possible paths. Low risk events are simply logged under the Ignore decision. Medium risk events pause the execution and request human confirmation through Slack under the Require approval decision. For high risk and critical events, the system triggers the Auto isolate path. The response layer then immediately revokes active keys, disables the compromised identity, removes highly privileged IAM bindings, and notifies the security team.
+
+\subsection{Scenario 3: GKE workload response}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.15\textwidth]{\detokenize{sequence diagram/gke-pod-compromise-sequence.pdf}}
+\caption{Sequence diagram for GKE pod compromise handling}
+\label{fig:ch3-gke-sequence}
+\end{figure}
+
+In this scenario, a suspicious container or pod compromise, such as malicious binary execution, privilege escalation, or an unauthorized command and control connection, is detected in the Google Kubernetes Engine environment. The finding is routed by Eventarc into Pub/Sub and then processed by the Orchestrator through Cloud Workflows.
+
+After the event is normalized, enriched when an external indicator is available, and scored, the workflow activates the GKE response path. The automated response layer interacts with the Kubernetes API to retrieve the cluster name, namespace, and pod information. It then applies quarantine labels to isolate the affected pod from the internal cluster network and removes it from active operation to stop further malicious activity. At the same time, the system preserves the container runtime state for forensic analysis and sends a detailed notification to the SOC team.
+
+\subsection{Scenario 4: Cloud Storage suspicious access handling}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.12\textwidth]{\detokenize{sequence diagram/storage-exfil-sequence.pdf}}
+\caption{Sequence diagram for Cloud Storage suspicious access handling}
+\label{fig:ch3-storage-sequence}
+\end{figure}
+
+In this scenario, possible data exfiltration is detected through Cloud Audit Logs, which record unusual read operations and large amounts of data access. Eventarc routes the audit event into Pub/Sub, and Cloud Workflows starts the storage response flow. The workflow evaluates the activity against predefined thresholds. These include a download volume greater than 10 GB, more than 1,000 access operations, access from more than three different IP addresses, or activity during unusual hours such as 11 PM to 5 AM UTC.
+
+After the suspicious behavior is confirmed and enriched with IP reputation information from external threat intelligence services, the workflow calculates the risk context and dispatches the Storage Exfiltration Responder. The response automatically removes risky IAM permissions and enables uniform bucket level access to stop further data leakage.
+
+To preserve evidence and protect the stored data, the system also enables Object Versioning and applies a 30-day retention policy. Finally, a forensic metadata snapshot is saved, and an urgent notification is sent to the SOC team through Slack and Jira.
+
+\subsection{Scenario 5: Cloud SQL abuse handling}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.02\textwidth]{\detokenize{sequence diagram/cloudsql-abuse-sequence.pdf}}
+\caption{Sequence diagram for Cloud SQL abuse handling}
+\label{fig:ch3-sql-sequence}
+\end{figure}
+
+In this scenario, suspicious database activities such as vulnerability exploitation, unauthorized queries, or major configuration changes generate audit logs that are identified as security findings by Security Command Center. Eventarc routes the event into Pub/Sub, and Pub/Sub triggers the Cloud Workflows orchestration flow for the Cloud SQL Compromise Playbook.
+
+The workflow collects information about the affected database instance and sends the event through the same scoring engine used by the other playbooks. The scoring engine combines the initial severity, the database context, and any available threat intelligence before selecting the next action. For low score events, the system only records the activity to avoid unnecessary SOC alerts. For medium score events, the workflow pauses and waits for human approval before continuing.
+
+If the event is classified as high or critical severity, the Orchestrator starts the automatic isolation process. The response disables external network access to the database and rotates compromised credentials to prevent further unauthorized access. At the same time, an on demand forensic backup is created, and audit evidence is securely stored to support later investigation while minimizing the impact on normal internal operations.
+
+\section{SOC Interaction and Incident Summarization Layer}
+
+Although the Orchestrator automates most response actions, human involvement is still an important part of the Zero Trust and SOAR approach. The SOC Interaction Layer is where the automated system communicates with security analysts. In this project, Slack is used for notifications, while Jira is used for incident tracking and ticket management.
+
+To reduce alert fatigue and make incidents easier to understand, the platform includes a GenAI Incident Summarization module powered by Vertex AI Gemini. Instead of sending raw JSON logs to analysts, the workflow sends the normalized UnifiedIncident data to the language model. The model then generates a clear and structured summary, including what happened, which resources were affected, the calculated risk score, and the recommended response.
+
+The platform also supports human approval for medium severity incidents. When the Scoring Engine assigns a score between 40 and 70, the workflow enters the require approval state. An interactive notification is sent to the SOC Slack channel with important incident details and Approve or Reject buttons. The workflow waits for the analyst's decision before continuing with either the response process or dismissing the event.
+
+At the same time, the system automatically creates a high priority Jira ticket to track the incident and maintain a complete audit trail for future investigation and compliance purposes.

@@ -1,0 +1,175 @@
+\chapter{IMPLEMENTATION}
+
+This chapter explains how the proposed SOAR platform was implemented on Google Cloud. Chapter III described the system design and response logic, while this chapter focuses on how that design is translated into repository structure, infrastructure, workflows, response workers, and SOC integrations.
+
+\section{Project Organization and Infrastructure Foundation}
+
+\subsection{Repository Structure}
+
+The repository is divided into two main parts: application logic and infrastructure logic. The \texttt{src/} directory contains the Python source used by the SOAR platform. It includes event handlers, event normalization, incident correlation, playbook dispatching, containment helpers, and integration code. In the implementation flow, this is the part that interprets incoming events and decides which response path should be used.
+
+Inside \texttt{src/}, the \texttt{handlers.py} file is the main dispatch entry point for incidents. It directs a normalized incident to the appropriate playbook instead of placing all logic in one large function. The \texttt{core/} subdirectory contains low level processing components such as event normalization, correlation, logging, and containment support. These files are important because they transform raw cloud telemetry into a form that can be used consistently by the rest of the platform.
+
+The \texttt{playbooks/} subdirectory contains scenario specific response logic for different incident types, such as Compute Engine compromise, service account compromise, storage exfiltration, GKE compromise, and Cloud SQL abuse. The \texttt{integrations/} subdirectory contains logic for scoring, enrichment, Slack notifications, Jira ticketing, and SIEM forwarding. In other words, \texttt{src/} implements the intelligence and response behavior of the platform.
+
+The \texttt{terraform/} directory contains the infrastructure definitions used to deploy the platform on Google Cloud. It defines the Pub/Sub topics, dead letter queues, Eventarc triggers, Cloud Workflows, Cloud Run services, Cloud Functions, IAM permissions, logging resources, and monitoring components. This separation is important because the application logic and the infrastructure logic can then be reviewed and maintained independently, while still forming one coherent SOAR system.
+
+\subsection{Infrastructure as Code Implementation}
+
+Terraform is used as the main Infrastructure as Code tool in this project. Its role is to define the cloud resources of the SOAR platform in a repeatable and structured way instead of creating them manually in the Google Cloud Console. This helps the project remain repeatable, easier to maintain, and less affected by configuration drift \cite{terraform-docs}.
+
+The Terraform implementation is organized into several deployment groups. The root infrastructure part creates the shared cloud resources needed by the platform. The security module prepares service accounts, IAM permissions, and security related logging components. The workflows module deploys the orchestration logic used to control the response flow. The queues module creates the event routing and buffering layer. The containers module deploys the Cloud Run workers and the storage used for forensics. The integrations module connects the platform to Slack, Jira, and other operational outputs. This structure is important because each group has a clear deployment purpose, but all of them still work together as one SOAR system.
+
+\subsection{Network Foundation and Isolation Rules}
+
+The root network files prepare the technical foundation used by the rest of the platform. They create the custom VPC, subnet, firewall rules, target virtual machine, and base monitoring resources. These components are not only support resources. They directly affect the execution flow described in Chapter III.
+
+The VPC and subnet create the environment boundary in which the target resources operate. This is important because the response actions must be applied inside a controlled network space. VPC Flow Logs are enabled so that network behavior can be reviewed during investigation. The firewall layer prepares both normal access and isolation behavior. The normal rules allow setup and controlled testing, while the isolation rules are prepared in advance so that a compromised resource can be moved into a restricted network state immediately \cite{gcp-vpc,gcp-firewall}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{firewall.png}}
+\caption{Firewall rules prepared for normal access and post isolation forensic access}
+\label{fig:ch4-firewall-rules}
+\end{figure}
+
+Figure \ref{fig:ch4-firewall-rules} shows this preparation clearly. The platform does not wait until an attack happens to create emergency network rules. Instead, the containment state is already defined. This reduces response delay and makes the isolation step more reliable. The target Compute Engine VM is also part of the root infrastructure. It represents the monitored asset in the test environment and acts as the main victim resource in the Compute Engine response scenarios. Base monitoring resources are deployed at the same layer so that the health of the platform can be observed from the beginning.
+
+\section{Environment Separation}
+
+The project separates deployment environments so that development and production can use the same Terraform code but different configuration values. In practice, the deployment logic remains the same, while the environment specific variables define the project identifiers, service account names, topic names, and other settings needed by each environment.
+
+The separation of state and variables is important for two reasons. First, it prevents one environment from affecting the resources of another environment during deployment. Second, it makes the platform easier to test, revise, and demonstrate. During the demo phase, the development environment can be used to validate response flows without changing production resources. During real deployment, the same code structure can be reused with different values, which makes the implementation more controlled and easier to manage.
+
+\section{Detection Layer Implementation}
+
+\subsection{Security Command Center and Cloud Audit Logs Setup}
+
+The detection layer receives security signals from Security Command Center and Cloud Audit Logs. Security Command Center provides high level findings about suspicious activity in cloud resources, while Cloud Audit Logs record API calls and administrative actions. These two sources are used together because different incident types require different evidence. For example, malware or cryptomining behavior may appear as an SCC finding, while IAM misuse or suspicious Cloud Storage access may be more visible in audit logs \cite{gcp-scc,gcp-audit-logs}.
+
+In the implementation, selected findings and audit events are routed into the SOAR pipeline through Eventarc. This allows the system to react to security relevant events without continuously polling logs \cite{gcp-scc-notifications,gcp-eventarc}.
+
+\subsection{Raw Telemetry Data Structure}
+
+The raw event data produced by Google Cloud is detailed but not directly suitable for response automation. A raw Security Command Center finding contains many nested fields, including resource name, finding category, severity, event time, source properties, and affected cloud asset. Because the structure is source specific, the response workflow should not depend on the raw payload directly.
+
+Instead, the raw telemetry is first captured and then converted into a smaller internal incident object. This makes later processing easier because all playbooks can work with the same input structure.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{trigger.png}}
+\caption{Eventarc triggers connecting detection sources to the serverless response pipeline}
+\label{fig:ch4-eventarc-triggers}
+\end{figure}
+
+\section{Processing Layer Implementation}
+
+\subsection{Eventarc Trigger Configuration}
+
+Eventarc is used as the event routing component between Google Cloud detection sources and the serverless processing services. Separate triggers are created for different event sources such as Security Command Center, Cloud Audit Logs, IAM related events, Cloud Storage events, GKE events, and Cloud SQL events. This design avoids treating all cloud events as one generic stream and makes the routing path easier to understand \cite{gcp-eventarc}.
+
+Each trigger listens for a specific event type and forwards the event to the corresponding downstream service. The downstream service then prepares the event for buffering and processing.
+
+\subsection{Pub/Sub Buffering and Dead Letter Queue}
+
+After an event is routed, the platform uses Pub/Sub as the buffering layer. Pub/Sub helps the system process events asynchronously instead of sending every finding directly to the response workflow. This is important when several alerts arrive at the same time or when a downstream service needs more time to complete an action \cite{gcp-pubsub}.
+
+The implementation also includes a dead letter queue. If a message cannot be processed after repeated delivery attempts, it is moved to the dead letter topic instead of blocking the main event stream. The \texttt{dev-soar-security-events-dlq} topic is used for failed messages, while the main security event topic keeps the normal event flow. This makes the event pipeline more reliable and easier to troubleshoot \cite{gcp-pubsub-dlq}.
+
+The Pub/Sub subscriptions connect topics to downstream consumers through push and pull delivery. Push subscriptions are useful when events must be delivered directly to Cloud Run or Cloud Functions, while pull subscriptions are useful for controlled testing and debugging.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{raw.jpg}}
+\caption{Raw Security Command Center finding before normalization}
+\label{fig:ch4-raw-log}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{parsing.jpg}}
+\caption{Parsed output after converting the raw finding into a common incident object}
+\label{fig:ch4-parsed-log}
+\end{figure}
+
+\section{Orchestration Layer Implementation}
+
+\subsection{Unified Event Normalizer}
+
+The Unified Event Normalizer converts raw Google Cloud events into a common incident format. This step is necessary because SCC findings and Cloud Audit Logs do not have exactly the same structure. The normalizer extracts the fields that matter for incident response, such as event time, severity, resource name, resource type, source IP, actor, and incident category.
+
+After normalization, the workflow no longer needs to parse the original raw payload. It receives a consistent object called \texttt{UnifiedIncident}, which can be used by the correlator, scoring logic, and playbook dispatcher.
+
+\subsection{Incident Correlator}
+
+The Incident Correlator reduces duplicate alerts by grouping related events. In this implementation, events can be correlated when they share important fields such as the same source IP, same actor, or same affected resource within a short time window. A five minute window is used to group events that are likely to belong to the same incident.
+
+This logic helps the platform avoid creating multiple separate incidents for repeated actions from the same source. It also gives the response workflow a clearer view of the incident before selecting a playbook.
+
+\subsection{Threat Intelligence and Risk Scoring Engine}
+
+The scoring component enriches suspicious indicators and calculates a risk score for the incident. When an event contains an external indicator such as a suspicious IP address, the enrichment logic can query threat intelligence services such as VirusTotal or AbuseIPDB. The returned reputation data is then combined with the original severity and contextual information.
+
+The final score is capped at 100 before it is compared with the decision thresholds. This prevents one field from producing an unrealistic score and keeps the decision process predictable. Low risk events can be recorded without strong action, medium risk events can require analyst approval, and high risk events can trigger automated containment.
+
+\subsection{Cloud Workflows Definition}
+
+Cloud Workflows is used to coordinate the response flow after an incident has been normalized. The workflow can call supporting steps such as severity checking, isolation, snapshot creation, and notification. The workflow definition keeps the execution path explicit, which makes the response easier to verify during testing \cite{gcp-workflows}.
+
+The workflow uses conditional branches to decide which action should be taken next. For example, a low severity case can be recorded, a medium severity case can be sent for review, and a high severity case can continue to containment.
+
+\section{Playbook Dispatcher and Response Workers}
+
+\subsection{Playbook Registry}
+
+The playbook dispatcher receives the normalized incident and selects the correct response path. The dispatch logic reads the incident category or affected resource type, then calls the corresponding playbook. This allows the system to support multiple incident types without placing all response logic in one large function.
+
+For example, a Compute Engine incident is routed to the VM isolation and forensic path. A service account incident is routed to the identity response path. A Cloud Storage incident is routed to the storage exfiltration response path. GKE and Cloud SQL incidents use their own scenario specific response logic.
+
+\subsection{Lightweight Containment through Cloud Functions}
+
+Cloud Functions are used for short response tasks that can be completed quickly. These tasks include service account response, storage access restriction, or simple notification handling. For example, a service account responder can use Google Cloud APIs to revoke risky keys or reduce unsafe permissions after suspicious identity activity is detected \cite{gcp-functions}.
+
+Cloud Functions are suitable for these tasks because they start quickly, are event driven, and do not require a long running container environment.
+
+\subsection{Heavy Forensics through Cloud Run}
+
+Cloud Run is used for heavier response tasks that need more execution time, more control, or a container based runtime. For example, disk snapshot handling, forensic preparation, and isolation workers are better suited for Cloud Run than Cloud Functions \cite{gcp-run,gcp-artifact-registry,gcp-storage}.
+
+This separation keeps the response layer flexible. Fast actions are handled by Cloud Functions, while heavier forensic and containment operations are handled by Cloud Run services such as the isolation worker and forensics worker.
+
+\section{SOC Integration Implementation}
+
+\subsection{Slack Alerting}
+
+The SOC integration layer connects the automated response platform with human analysts. Slack is used to send structured incident notifications to the security team. A notification can include the incident category, affected resource, severity, source IP, and recommended action.
+
+For medium risk incidents, the design supports an approval step before stronger response actions are executed. If interactive Slack approval has been implemented, the alert can include Approve and Reject buttons. If this function has not been demonstrated yet, it should be described as a supported integration path rather than as a validated test result.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{slack.png}}
+\caption{Slack alert generated by the SOAR platform after containment and forensic collection}
+\label{fig:ch4-slack-alert}
+\end{figure}
+
+Figure \ref{fig:ch4-slack-alert} shows a practical alert message produced by the platform. The message contains the incident identifier, severity, decision, affected VM, source IP, containment actions, and forensic evidence summary. This confirms that the integration does not only send a simple text warning. It sends structured incident data that helps the SOC team understand what happened and what action has already been taken.
+
+\subsection{Jira Ticketing System}
+
+Jira is used to create and track incident tickets. When a serious incident is processed, the platform can create a high priority ticket containing the incident summary, affected resource, response action, and evidence reference. This helps preserve an audit trail and supports follow up investigation after the initial automated response.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{jiran.png}}
+\caption{Jira incident ticket containing forensic details and raw finding evidence}
+\label{fig:ch4-jira-ticket}
+\end{figure}
+
+Figure \ref{fig:ch4-jira-ticket} shows that the Jira integration can preserve detailed incident evidence inside a tracking ticket. The ticket includes forensic artifacts, raw finding data, and investigation labels. This is important because the automated response should still leave a clear record for later review, coordination, and post-incident analysis.
+
+\section{Monitoring and Validation}
+
+The deployment also includes observability components. Dashboards are used to watch processed findings, workflow duration, delivery errors, and queue behavior. Alert policies are defined on top of these metrics so that platform problems can be noticed quickly. This is necessary because a SOAR platform must monitor not only security events, but also its own operational health \cite{gcp-monitoring,gcp-log-routing}.
+
+In practice, this final layer closes the implementation loop. Detection events enter through Eventarc and Pub/Sub, workflows coordinate the response, workers apply containment and evidence preservation actions, and the integration layer sends the final operational output to human analysts. Because of this, the implementation chapter does not only show that resources were deployed. It shows that the deployed resources were arranged to support a complete serverless incident response process.

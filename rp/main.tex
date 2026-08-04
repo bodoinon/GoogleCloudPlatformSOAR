@@ -1,0 +1,149 @@
+% !TEX TS-program = xelatex
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{
+  \setmainfont{Times New Roman}[Ligatures=TeX]
+  \newfontfamily\headingfont{Times New Roman}[Ligatures=TeX]
+}{
+  \setmainfont{TeX Gyre Termes}[Ligatures=TeX]
+  \newfontfamily\headingfont{TeX Gyre Termes}[Ligatures=TeX]
+}
+\usepackage[english]{babel}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{url}
+\urlstyle{same}
+\usepackage{verbatim}
+
+\input{metadata}
+
+\graphicspath{{../images/}{../docs/}}
+\setstretch{1.26}
+\setlength{\parindent}{0.8cm}
+\setlength{\parskip}{0.08\baselineskip}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\setlength{\headheight}{14pt}
+\setlength{\cftchapnumwidth}{3em}
+\setlength{\cftsecnumwidth}{3em}
+\setlength{\cftsubsecnumwidth}{4em}
+\addto\captionsenglish{
+  \renewcommand{\contentsname}{TABLE OF CONTENTS}
+  \renewcommand{\listfigurename}{LIST OF FIGURES}
+}
+\renewcommand{\cfttoctitlefont}{\hfill\headingfont\bfseries\fontsize{18}{22}\selectfont}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\headingfont\bfseries\fontsize{18}{22}\selectfont}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\renewcommand{\cftchapaftersnum}{/ }
+\renewcommand{\cftsecaftersnum}{. }
+\renewcommand{\cftsubsecaftersnum}{. }
+\renewcommand{\cftsubsubsecaftersnum}{. }
+\renewcommand{\cftchapdotsep}{\cftdotsep}
+
+\titleformat{\chapter}[display]
+  {\centering\headingfont\bfseries\fontsize{20}{24}\selectfont}
+  {Chapter \thechapter}
+  {0.45em}
+  {\headingfont\bfseries\fontsize{22}{26}\selectfont}
+
+\titleformat{\section}
+  {\headingfont\bfseries\fontsize{15}{19}\selectfont}
+  {\thesection}
+  {0.8em}
+  {}
+
+\titleformat{\subsection}
+  {\headingfont\bfseries\fontsize{13}{17}\selectfont}
+  {\thesubsection.}
+  {0.6em}
+  {}
+
+\titleformat{\subsubsection}
+  {\headingfont\itshape\fontsize{12}{16}\selectfont}
+  {\thesubsubsection.}
+  {0.6em}
+  {}
+
+\titlespacing{\chapter}{0pt}{0pt}{16pt}
+\titlespacing{\section}{0pt}{12pt}{5pt}
+\titlespacing{\subsection}{0pt}{8pt}{4pt}
+\titlespacing{\subsubsection}{0pt}{6pt}{3pt}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[figure]{position=bottom,skip=6pt}
+\captionsetup[table]{position=top,skip=6pt}
+
+\hypersetup{
+  pdftitle={\ThesisTitle},
+  pdfauthor={\StudentName},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue
+}
+
+\newcommand{\frontchapter}[1]{%
+  \chapter*{#1}%
+  \addcontentsline{toc}{chapter}{#1}%
+}
+
+\begin{document}
+\pagenumbering{gobble}
+
+\input{chapters/titlepage}
+\clearpage
+\input{chapters/supervisor-certification}
+
+\pagenumbering{Roman}
+\setcounter{page}{1}
+\tableofcontents
+\clearpage
+
+\input{chapters/certification}
+\input{chapters/declaration}
+\clearpage
+
+\input{chapters/abbreviations}
+\clearpage
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+\listoffigures
+\clearpage
+\input{chapters/abstract}
+\clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/chapter1}
+\clearpage
+\input{chapters/chapter2}
+\clearpage
+\input{chapters/chapter3}
+\clearpage
+\input{chapters/chapter4}
+\clearpage
+\input{chapters/chapter5}
+\clearpage
+\input{chapters/conclusion}
+\clearpage
+\input{chapters/references}
+
+\end{document}

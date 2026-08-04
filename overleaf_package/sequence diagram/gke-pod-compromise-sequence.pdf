@@ -1,0 +1,131 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1100 690] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 3174 >>
+stream
+0.93 0.96 1 rg
+-1.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 48.6 633.0 Td (SCC) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 55.0 608.0 m 55.0 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+140.4 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 179.4 633.0 Td (Eventarc) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 196.4 608.0 m 196.4 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+281.9 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 323.0 633.0 Td (Pub/Sub) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 337.9 608.0 m 337.9 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+423.3 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 447.4 633.0 Td (Cloud Workflows) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 479.3 608.0 m 479.3 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+564.7 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 595.2 633.0 Td (Threat Intel) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 620.7 608.0 m 620.7 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+706.1 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 732.4 633.0 Td (Kubernetes API) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 762.1 608.0 m 762.1 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+847.6 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 884.4 633.0 Td (Cloud Run) Tj ET
+BT /F1 8.5 Tf 884.4 623.0 Td (Forensics) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 903.6 608.0 m 903.6 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+989.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 1038.6 633.0 Td (SOC) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 1045.0 608.0 m 1045.0 60.0 l S
+0 0 0 RG
+0.9 w 55.0 585.0 m 196.4 585.0 l S
+196.4 585.0 m 189.4 589.0 l 189.4 581.0 l h f
+BT /F1 7.5 Tf 73.2 593.0 Td (Publish GKE workload finding) Tj ET
+0.9 w 196.4 547.0 m 337.9 547.0 l S
+337.9 547.0 m 330.9 551.0 l 330.9 543.0 l h f
+BT /F1 7.5 Tf 229.6 555.0 Td (Route event to queue) Tj ET
+0.9 w 337.9 509.0 m 479.3 509.0 l S
+479.3 509.0 m 472.3 513.0 l 472.3 505.0 l h f
+BT /F1 7.5 Tf 352.3 517.0 Td (Trigger orchestration workflow) Tj ET
+0.95 0.95 0.95 rg
+374.3 453.0 210.0 36.0 re B
+0 0 0 rg
+BT /F1 8 Tf 415.3 474.0 Td (Normalize event and score before) Tj ET
+BT /F1 8 Tf 463.3 464.0 Td (dispatch) Tj ET
+0.9 w 479.3 433.0 m 620.7 433.0 l S
+620.7 433.0 m 613.7 437.0 l 613.7 429.0 l h f
+BT /F1 7.5 Tf 495.6 441.0 Td (Enrich indicator if available) Tj ET
+[4 3] 0 d
+0.9 w 620.7 395.0 m 479.3 395.0 l S
+[] 0 d
+479.3 395.0 m 486.3 399.0 l 486.3 391.0 l h f
+BT /F1 7.5 Tf 505.0 403.0 Td (Return enrichment result) Tj ET
+0.9 w 479.3 357.0 m 762.1 357.0 l S
+762.1 357.0 m 755.1 361.0 l 755.1 353.0 l h f
+BT /F1 7.5 Tf 570.1 365.0 Td (Get cluster, namespace, pod) Tj ET
+0.9 w 479.3 319.0 m 762.1 319.0 l S
+762.1 319.0 m 755.1 323.0 l 755.1 315.0 l h f
+BT /F1 7.5 Tf 577.6 327.0 Td (Apply quarantine labels) Tj ET
+0.9 w 479.3 281.0 m 762.1 281.0 l S
+762.1 281.0 m 755.1 285.0 l 755.1 277.0 l h f
+BT /F1 7.5 Tf 587.0 289.0 Td (Evict affected pod) Tj ET
+0.9 w 479.3 243.0 m 903.6 243.0 l S
+903.6 243.0 m 896.6 247.0 l 896.6 239.0 l h f
+BT /F1 7.5 Tf 644.6 251.0 Td (Preserve runtime metadata) Tj ET
+[4 3] 0 d
+0.9 w 903.6 205.0 m 479.3 205.0 l S
+[] 0 d
+479.3 205.0 m 486.3 209.0 l 486.3 201.0 l h f
+BT /F1 7.5 Tf 644.6 213.0 Td (Return evidence reference) Tj ET
+0.9 w 479.3 167.0 m 1045.0 167.0 l S
+1045.0 167.0 m 1038.0 171.0 l 1038.0 163.0 l h f
+BT /F1 7.5 Tf 726.5 184.0 Td (Send Slack and Jira) Tj ET
+BT /F1 7.5 Tf 739.6 175.0 Td (notification) Tj ET
+
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000242 00000 n 
+0000000312 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+3538
+%%EOF

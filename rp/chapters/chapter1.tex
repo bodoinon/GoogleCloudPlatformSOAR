@@ -1,0 +1,35 @@
+\chapter{INTRODUCTION}
+
+\section{Context}
+
+Cloud native systems increasingly rely on managed services, short lived workloads, machine identities, and event driven integrations. This model improves elasticity and delivery speed, but it also expands the attack surface. A single compromised virtual machine, misused service account, or suspicious data access pattern can affect multiple services within minutes. In this setting, the delay between detection and containment becomes a critical security variable.
+
+Modern incident response guidance emphasizes preparation, analysis, containment, eradication, and recovery as a coordinated lifecycle rather than a sequence of isolated commands \cite{nist80061}. In public cloud environments, that lifecycle must also account for identity sprawl, ephemeral infrastructure, and service to service permissions. A manual workflow is rarely fast enough when security events are generated continuously and need immediate contextual interpretation.
+
+Google Cloud provides several building blocks that are useful for this problem, including Security Command Center for findings, Eventarc for event routing, Pub/Sub for asynchronous delivery, Workflows for orchestration, and Cloud Run for containerized responders \cite{gcp-scc,gcp-eventarc,gcp-pubsub,gcp-workflows,gcp-run}. However, these services do not automatically form a complete incident response platform. An engineering layer is still required to normalize events, select the correct playbook, score the risk, execute safe remediation, notify operators, and preserve forensic evidence.
+
+\section{Problem Statement and Motivation}
+
+The main problem addressed in this thesis is how to build a cloud native SOAR platform for Google Cloud that remains practical for small and medium operational teams. Many organizations already collect findings from SCC, audit logs, and runtime signals, yet their response process still depends on ad hoc scripts or analyst memory. This creates four recurring weaknesses:
+
+\begin{enumerate}[label=\arabic*.]
+\item Response latency is inconsistent because containment starts only after manual triage.
+\item Security actions are not always executed in a predictable order, which increases the chance of partial remediation.
+\item Evidence preservation is often forgotten when the team focuses only on stopping the threat.
+\item Operational knowledge becomes embedded in people rather than encoded in reusable playbooks.
+\end{enumerate}
+
+The motivation for this project is therefore twofold. First, the system should automate repetitive containment tasks that are safe and well defined. Second, it should retain analyst control for medium confidence situations through approval based escalation rather than unconditional automation. This balance is important in security operations because over automation can be as damaging as under automation when false positives affect production assets.
+
+\section{Objectives}
+
+The thesis pursues the following objectives:
+
+\begin{enumerate}[label=\arabic*.]
+\item Designing an event driven SOAR architecture tailored to Google Cloud services.
+\item Implementing modular response playbooks for multiple incident categories, including Compute Engine compromise, service account abuse, Cloud Storage exfiltration, GKE pod compromise, and Cloud SQL abuse.
+\item Introducing an enrichment and scoring layer that converts raw security findings into actionable response decisions.
+\item Preserving forensic value by integrating disk snapshots, retention controls, structured logging, and audit oriented outputs into the response flow.
+\item Managing the platform as code by using Terraform modules for workflows, security roles, monitoring, and deployment.
+\item Keeping the platform extensible so that additional playbooks, integrations, and approval paths can be added without redesigning the core pipeline.
+\end{enumerate}

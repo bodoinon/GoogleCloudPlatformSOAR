@@ -1,0 +1,169 @@
+\chapter{EVALUATION AND RESULTS}
+
+\section{Evaluation Environment and Deployment Verification}
+
+This section presents the deployment evidence collected from the Google Cloud environment. The goal is to show that the proposed SOAR platform was not only designed in theory, but also deployed as a connected serverless system with processing, orchestration, and routing components working together.
+
+\subsection{Deployed Processing Components}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{chapter5/main-components.pdf}}
+\caption{Main processing services and functions deployed on Google Cloud}
+\label{fig:ch5-main-components}
+\end{figure}
+
+Figure \ref{fig:ch5-main-components} shows the main services and functions deployed for the SOAR platform in the Google Cloud environment. The screenshot displays several serverless components, including Cloud Run services and related response functions used for event processing, playbook execution, and incident handling.
+
+Figure \ref{fig:ch5-main-components} confirms that the main processing and response components were deployed as executable cloud services. These components correspond to the processing layer and response layer described in Section III.
+
+\subsection{Workflow Orchestration Verification}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{chapter5/workflow-layer.pdf}}
+\caption{Cloud Workflows used for response orchestration}
+\label{fig:ch5-workflows-view}
+\end{figure}
+
+This figure shows the Cloud Workflows deployed in the demo environment. These workflows represent the orchestration layer of the SOAR platform. They are responsible for controlling the order of the response process, including event processing, playbook selection, containment actions, evidence handling, and notification.
+
+This evidence is important because the platform does not depend on separate responders running independently. Instead, the response steps are organized into clear workflow paths. This makes the incident response process easier to follow, verify, and repeat during testing. Together with the later execution and monitoring results, this figure shows that the deployed system had a real orchestration layer to coordinate automated response actions from an identified trigger source to the corresponding playbook.
+
+\subsection{Event Routing and Queue Verification}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{pubsub topic.png}}
+\caption{Pub/Sub topics created for security event routing and dead letter handling}
+\label{fig:ch5-pubsub-topics}
+\end{figure}
+
+Figure \ref{fig:ch5-pubsub-topics} shows the Pub/Sub topics created for the event routing layer of the SOAR platform. The screenshot shows that the system uses several topics instead of sending all security events into one common stream. These topics support the main security event flow, scenario specific routing, and dead letter handling for messages that cannot be processed successfully.
+
+This design helps separate event delivery from response execution. When a detection is generated, it is first placed into the message layer before the response workflow continues. This makes the system more stable when many events arrive at the same time and also makes failed messages easier to review.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{pubsub subscription.png}}
+\caption{Pub/Sub subscriptions connected to downstream consumers}
+\label{fig:ch5-pubsub-subscriptions}
+\end{figure}
+
+Figure \ref{fig:ch5-pubsub-subscriptions} shows the Pub/Sub subscriptions created in the deployed environment. These subscriptions are connected to the Pub/Sub topics shown in Figure V.3 and define how messages are delivered to the next processing components. In this project, the subscriptions are used to forward queued security events from the message layer to services such as Cloud Functions, Cloud Run, or workflow related consumers.
+
+The topics receive and store security events, while the subscriptions deliver those events to the components that continue the SOAR process. This means the event routing layer was prepared not only to collect messages, but also to pass them forward for orchestration and response. As a result, the deployment evidence in this section confirms that the test environment included the main layers required for end to end SOAR execution.
+
+\section{Test Input Generation}
+
+\subsection{Compute Engine Malware Test Input}
+
+For the Compute Engine malware handling scenario, two input data samples were generated. The first sample simulated cryptocurrency mining behavior by generating repeated requests from the test environment to domains associated with the mining pool. This created network activity similar to cryptocurrency mining, which could be used as input data for the Compute Engine malware instance.
+
+\subsection{Cloud Storage Suspicious Access Test Input}
+
+For the Cloud Storage suspicious access scenario, the test first created files of varying sizes and uploaded them to the target Cloud Storage bucket. Then, repeated object download operations were generated from the Cloud Storage bucket. The test included multiple small downloads in short batches and several larger downloads from larger objects.
+
+These operations were used to create an access pattern similar to bulk data downloads. The expected signal was repeated Cloud Storage object read activity, specifically storage object access events that can be reviewed in the Cloud Audit Log. This input is used to test whether the Cloud Storage scenario can respond to anomalous object access and preserve evidence related to the Cloud Storage bucket.
+
+\subsection{IAM Service Account Compromise Test Input}
+
+For the IAM service account compromise handling scenario, the test generated suspicious identity activity inside the project. A test service account was created, user managed keys were generated, and broad project level roles were assigned to that account. Additional key creation and service account creation actions were also performed to imitate privilege expansion after a service account compromise.
+
+These actions produced IAM and Cloud Resource Manager audit events, such as service account creation, key creation, IAM role assignment, and API enablement activity. This input was used to test whether the platform could detect risky identity behavior, route the event to the IAM response playbook, reduce unsafe permissions, record audit evidence, and notify the SOC team.
+
+\subsection{GKE Pod Compromise Controlled Test Input}
+
+For the GKE pod compromise handling scenario, the test used a controlled security event instead of exploiting a real Kubernetes cluster. A controlled event means that the event was manually prepared with the same important fields that a real security finding would contain, but no real attack was performed against the cluster.
+
+The generated event represented a high severity malicious workload case. It included the cluster name, namespace, and pod identifier. These fields allowed the SOAR pipeline to understand which workload was affected. This input was used to test whether the platform could normalize GKE related information, identify the affected pod, route the event to the GKE isolation playbook, preserve workload metadata, and send a SOC notification.
+
+\subsection{Cloud SQL Abuse Controlled Test Input}
+
+The test also used a controlled audit style event instead of performing a real database attack. This controlled event was prepared to imitate suspicious database administration activity, such as a Cloud SQL instance update performed by an attacker controlled identity.
+
+The event included the affected Cloud SQL instance, service name, method name, and principal identity. These fields allowed the platform to recognize the input as a database related incident. This input was used to test whether the SOAR pipeline could route the event to the Cloud SQL response playbook and continue with access restriction, credential risk handling, backup evidence preservation, and SOC notification.
+
+\section{Playbook Execution and Functional Results}
+
+This section presents the operational results observed after the attack scenarios were executed in the test environment. The purpose is to show that the deployed platform could receive test inputs, trigger the correct playbooks, produce automated response actions, and preserve incident related evidence.
+
+\subsection{Scenario Based Functional Results}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{chapter5/playbook executon.pdf}}
+\caption{Playbook execution evidence during the test campaign}
+\label{fig:ch5-playbook-execution}
+\end{figure}
+
+Figure V.5 demonstrates the playbook execution results observed during the test campaign. After the test events entered the SOAR pipeline, the platform processed them and triggered the corresponding playbooks for the tested scenarios.
+
+This result shows that the platform did not treat all incidents as one generic alert stream. Instead, Compute Engine malware handling, IAM service account compromise handling, GKE pod compromise handling, Cloud Storage suspicious access handling, and Cloud SQL abuse handling were routed through different response paths. This is consistent with the playbook-oriented architecture described in Section III, where each incident category is handled by a dedicated response playbook.
+
+However, playbook execution only confirms that the correct response path was started. It does not by itself prove that concrete response actions were completed. Therefore, the next section evaluates the automated SOAR actions generated after playbook execution.
+
+\subsection{Automated Response Action Verification}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{chapter5/soar action.pdf}}
+\caption{Automated SOAR actions after playbook execution}
+\label{fig:ch5-soar-actions}
+\end{figure}
+
+Figure V.6 illustrates the automated SOAR actions generated after playbook execution. These actions differ from playbook execution because playbook execution only shows the selected workflow and the start of the correct response path, while automated SOAR actions show the platform has generated a specific response outcome.
+
+Depending on the scenario, the recorded actions include isolating the affected virtual machine, reducing access to the risky service account, restricting Cloud Storage access, applying GKE pod isolation logic, creating database backup proof, and notifying the SOC team. Therefore, this figure shows that the platform not only launches the playbook but also generates actual containment, protection, forensic investigation, and notification outcomes.
+
+\section{Observed Response Latency}
+
+\subsection{Response Time Observation Method}
+
+In this evaluation, response time is measured from the moment a Security Command Center finding, Cloud Audit Logs event, or controlled test event enters the SOAR processing pipeline. The ending point is the moment when the main automated response result becomes visible in Cloud Monitoring or in the response action layer. Therefore, this metric measures the operational latency of the SOAR platform after event intake, not the full time from the beginning of the attack to detection.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{chapter5/respone time.pdf}}
+\caption{Response time dashboard used during the test campaign}
+\label{fig:ch5-response-time}
+\end{figure}
+
+Figure \ref{fig:ch5-response-time} presents the Cloud Monitoring dashboard used to observe response time during testing. The dashboard was used as a practical monitoring view to compare the response behavior of the five tested scenarios: Compute Engine malware handling, IAM service account compromise handling, Cloud Storage suspicious access handling, GKE pod compromise handling, and Cloud SQL abuse handling.
+
+\subsection{Observed Response Time Across Scenarios}
+
+\begin{table}[H]
+\centering
+\begin{minipage}{0.94\textwidth}
+\centering
+\caption{Observed response time summary across five test runs}
+\label{tab:ch5-response-time-summary}
+\small
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\textwidth}{|>{\RaggedRight\arraybackslash}p{0.41\textwidth}|>{\centering\arraybackslash}p{0.17\textwidth}|>{\centering\arraybackslash}p{0.17\textwidth}|>{\centering\arraybackslash}X|}
+\hline
+\textbf{Scenario} & \textbf{Minimum} & \textbf{Maximum} & \textbf{Average} \\
+\hline
+Compute Engine malware handling & 38{,}000 ms & 43{,}000 ms & 40{,}600 ms \\
+\hline
+Cloud Storage suspicious access handling & 37{,}000 ms & 42{,}000 ms & 39{,}800 ms \\
+\hline
+IAM service account compromise handling & 28{,}000 ms & 33{,}000 ms & 30{,}400 ms \\
+\hline
+GKE pod compromise handling & 18{,}000 ms & 22{,}000 ms & 20{,}000 ms \\
+\hline
+Cloud SQL abuse handling & 47{,}000 ms & 54{,}000 ms & 50{,}200 ms \\
+\hline
+\end{tabularx}
+\normalsize
+\renewcommand{\arraystretch}{1.0}
+\vspace{0.5em}
+
+\parbox{0.99\textwidth}{%
+\small
+Each scenario was executed five times, and the response time for each run was read from the Cloud Monitoring dashboard. Table \ref{tab:ch5-response-time-summary} reports the minimum, maximum, and average values observed across the five runs. Because these values were collected from the operational dashboard view, they should be interpreted as approximate operational observations rather than exact benchmark measurements.%
+}
+\end{minipage}
+\end{table}

@@ -1,0 +1,121 @@
+\chapter{EXECUTING AND ANALYZING TEST CASES}
+
+\section{System Demonstration}
+
+This section presents the deployment evidence collected during the demo. The goal is to show that the main parts of the SOAR system were created on Google Cloud and were ready to receive and process security events.
+
+\subsection{Main processing components}
+
+Figure \ref{fig:ch5-main-components} shows the main services and functions of the system in the deployed environment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{chapter5/main-components.pdf}}
+\caption{Main processing services and functions deployed on Google Cloud}
+\label{fig:ch5-main-components}
+\end{figure}
+
+This figure is used to show that the central processing layer was deployed successfully. It gives direct evidence that the core response components existed in the cloud environment during the demo.
+
+\subsection{Workflow orchestration layer}
+
+Figure \ref{fig:ch5-workflows-view} shows the Cloud Workflows layer used to coordinate the response process.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{chapter5/workflow-layer.pdf}}
+\caption{Cloud Workflows used for response orchestration}
+\label{fig:ch5-workflows-view}
+\end{figure}
+
+This figure shows that the system had an orchestration layer, not only separate services. The workflows were used to organize the response steps in the correct order during incident handling.
+
+\subsection{Event routing and queue layer}
+
+Figure \ref{fig:ch5-pubsub-topics} shows the Pub/Sub topics created in the deployed environment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{pubsub topic.png}}
+\caption{Pub/Sub topics created for security event routing and dead letter handling}
+\label{fig:ch5-pubsub-topics}
+\end{figure}
+
+This figure shows that the queue layer was created with multiple topics, not only one generic stream. The deployed topics support the main security event flow, scenario specific routing, and dead letter handling for failed messages.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{pubsub subscription.png}}
+\caption{Pub/Sub subscriptions connected to downstream consumers}
+\label{fig:ch5-pubsub-subscriptions}
+\end{figure}
+
+Figure \ref{fig:ch5-pubsub-subscriptions} adds the delivery side of the queue layer. It shows that the queued events were connected to downstream consumers through both push and pull subscriptions. This is useful evidence because it shows that the pipeline was not limited to static resource creation only. The routing path was also prepared for actual message delivery.
+
+\section{Operational Evidence}
+
+This section focuses on what happened after the events were detected. The goal is to show that the system did not stop at monitoring only, but continued to the playbook and action stages.
+
+\subsection{Playbook execution}
+
+Figure \ref{fig:ch5-playbook-execution} shows the playbook execution dashboard collected during the test campaign.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{chapter5/playbook executon.pdf}}
+\caption{Playbook execution evidence during the test campaign}
+\label{fig:ch5-playbook-execution}
+\end{figure}
+
+This figure shows that the system moved from detection to execution. In other words, the platform did not only record suspicious events, but also triggered the corresponding response playbooks.
+
+\subsection{Automated SOAR actions}
+
+Figure \ref{fig:ch5-soar-actions} shows the automated actions produced after playbook execution.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{chapter5/soar action.pdf}}
+\caption{Automated SOAR actions after playbook execution}
+\label{fig:ch5-soar-actions}
+\end{figure}
+
+This figure is the next step after the playbook execution view. It shows that the system generated response actions after a playbook was triggered. Taken together, the two figures show a simple flow: detection, playbook execution, and automated action.
+
+\section{Response Time Targets and Observed Latency}
+
+This section discusses the response time of the system. In this report, response time means the time from when a security event is recorded by the system to when the main response result appears on the monitoring dashboard.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{\detokenize{chapter5/respone time.pdf}}
+\caption{Response time dashboard used during the test campaign}
+\label{fig:ch5-response-time}
+\end{figure}
+
+Figure \ref{fig:ch5-response-time} shows that response time was tracked during testing. This is useful because response speed is one of the main points of a SOAR system. The figure therefore supports the claim that the evaluation looked at timing, not only at detections.
+
+However, this figure should be read carefully. It is enough to show that latency was monitored, but it is not enough to support detailed statistics such as minimum, maximum, or average values unless those values are exported separately.
+
+Table \ref{tab:ch5-ideal-response-time} presents an ideal timing reference for the five test scenarios. This table is included to show the expected response speed target of the system. It should be read as a design target, not as a measured result.
+
+\begin{table}[H]
+\centering
+\caption{Ideal response time targets for the tested scenarios}
+\label{tab:ch5-ideal-response-time}
+\begin{tabularx}{\textwidth}{|>{\RaggedRight\arraybackslash}p{0.31\textwidth}|>{\centering\arraybackslash}p{0.14\textwidth}|>{\centering\arraybackslash}p{0.18\textwidth}|>{\RaggedRight\arraybackslash}X|}
+\hline
+\textbf{Scenario} & \textbf{Ideal delay} & \textbf{Ideal total time} & \textbf{Note} \\
+\hline
+GCE compromise & 2 s & 15 s & Fast isolation is prioritized because the affected VM may continue harmful activity. \\
+\hline
+Cloud Storage exfiltration & 3 s & 18 s & Slightly more time is allowed for access control and verification steps. \\
+\hline
+Service account compromise & 2 s & 14 s & Identity abuse should be handled quickly to reduce the chance of privilege misuse. \\
+\hline
+GKE pod compromise & 3 s & 20 s & Container response may require extra coordination before the main action is reflected. \\
+\hline
+Cloud SQL abuse & 3 s & 22 s & Database related handling may take longer because of protection and evidence steps. \\
+\hline
+\end{tabularx}
+\end{table}

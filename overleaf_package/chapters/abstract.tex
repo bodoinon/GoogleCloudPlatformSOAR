@@ -1,0 +1,9 @@
+\frontchapter{ABSTRACT}
+
+This thesis presents the design and implementation of a serverless Security Orchestration, Automation, and Response (SOAR) platform for Google Cloud Platform. The project addresses a common operational problem in cloud security: security findings are often generated in real time, while containment and evidence preservation still depend on manual triage and inconsistent analyst workflows. The proposed solution uses Security Command Center, Eventarc, Pub/Sub, Cloud Functions, Cloud Run, Cloud Workflows, and Terraform to build an event driven response pipeline that can classify, enrich, and act on security incidents with minimal idle infrastructure.
+
+The platform supports multiple incident classes, including compromised Compute Engine instances, suspicious service account activity, and storage exfiltration patterns. It combines playbook dispatching, threat intelligence enrichment, risk scoring, human approval gates, and forensic preservation into a unified response model. In addition, the repository includes supporting capabilities such as audit logging, monitoring dashboards, attack simulation scripts, secret rotation, and extensible integration points for Slack, Jira, and external SIEM platforms.
+
+From a software engineering perspective, the main contribution of this project is not a single detection algorithm, but a coherent cloud native response architecture that balances automation with control. The system is modular, infrastructure aware, and aligned with least privilege and observability principles. It demonstrates how serverless components can be used to reduce operational friction while preserving traceability, analyst oversight, and extensibility for future security workflows.
+
+\textbf{Keywords:} SOAR, Google Cloud, incident response, serverless security, cloud automation, threat detection

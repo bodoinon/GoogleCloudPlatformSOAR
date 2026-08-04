@@ -1,0 +1,117 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1100 690] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 2760 >>
+stream
+0.93 0.96 1 rg
+-1.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 48.6 633.0 Td (SCC) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 55.0 608.0 m 55.0 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+164.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 203.0 633.0 Td (Eventarc) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 220.0 608.0 m 220.0 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+329.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 370.1 633.0 Td (Pub/Sub) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 385.0 608.0 m 385.0 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+494.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 518.1 633.0 Td (Cloud Workflows) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 550.0 608.0 m 550.0 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+659.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 691.6 633.0 Td (Compute API) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 715.0 608.0 m 715.0 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+824.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 860.9 633.0 Td (Cloud Run) Tj ET
+BT /F1 8.5 Tf 860.9 623.0 Td (Forensics) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 880.0 608.0 m 880.0 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+989.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 1038.6 633.0 Td (SOC) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 1045.0 608.0 m 1045.0 60.0 l S
+0 0 0 RG
+0.9 w 55.0 585.0 m 220.0 585.0 l S
+220.0 585.0 m 213.0 589.0 l 213.0 581.0 l h f
+BT /F1 7.5 Tf 83.1 593.0 Td (Publish high severity finding) Tj ET
+0.9 w 220.0 547.0 m 385.0 547.0 l S
+385.0 547.0 m 378.0 551.0 l 378.0 543.0 l h f
+BT /F1 7.5 Tf 265.0 555.0 Td (Route event to queue) Tj ET
+0.9 w 385.0 509.0 m 550.0 509.0 l S
+550.0 509.0 m 543.0 513.0 l 543.0 505.0 l h f
+BT /F1 7.5 Tf 411.2 517.0 Td (Trigger orchestration workflow) Tj ET
+0.95 0.95 0.95 rg
+445.0 458.0 210.0 26.0 re B
+0 0 0 rg
+BT /F1 8 Tf 480.0 469.0 Td (Normalize, correlate, enrich, score) Tj ET
+0.9 w 550.0 433.0 m 715.0 433.0 l S
+715.0 433.0 m 708.0 437.0 l 708.0 429.0 l h f
+BT /F1 7.5 Tf 581.9 441.0 Td (Apply isolation network tag) Tj ET
+0.9 w 550.0 395.0 m 715.0 395.0 l S
+715.0 395.0 m 708.0 399.0 l 708.0 391.0 l h f
+BT /F1 7.5 Tf 580.0 403.0 Td (Block project level SSH keys) Tj ET
+0.9 w 550.0 357.0 m 715.0 357.0 l S
+715.0 357.0 m 708.0 361.0 l 708.0 353.0 l h f
+BT /F1 7.5 Tf 595.0 365.0 Td (Create disk snapshot) Tj ET
+0.9 w 550.0 319.0 m 715.0 319.0 l S
+715.0 319.0 m 708.0 323.0 l 708.0 315.0 l h f
+BT /F1 7.5 Tf 585.6 327.0 Td (Stop compromised instance) Tj ET
+0.9 w 550.0 281.0 m 880.0 281.0 l S
+880.0 281.0 m 873.0 285.0 l 873.0 277.0 l h f
+BT /F1 7.5 Tf 673.8 289.0 Td (Send snapshot metadata) Tj ET
+[4 3] 0 d
+0.9 w 880.0 243.0 m 550.0 243.0 l S
+[] 0 d
+550.0 243.0 m 557.0 247.0 l 557.0 239.0 l h f
+BT /F1 7.5 Tf 673.8 251.0 Td (Return forensic result) Tj ET
+0.9 w 550.0 205.0 m 1045.0 205.0 l S
+1045.0 205.0 m 1038.0 209.0 l 1038.0 201.0 l h f
+BT /F1 7.5 Tf 748.8 213.0 Td (Send Slack and Jira report) Tj ET
+
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000242 00000 n 
+0000000312 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+3124
+%%EOF

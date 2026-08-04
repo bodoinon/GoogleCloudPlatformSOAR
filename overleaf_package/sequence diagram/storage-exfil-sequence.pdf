@@ -1,0 +1,133 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1100 690] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 3279 >>
+stream
+0.93 0.96 1 rg
+-1.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 21.0 633.0 Td (Cloud Audit Logs) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 55.0 608.0 m 55.0 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+140.4 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 179.4 633.0 Td (Eventarc) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 196.4 608.0 m 196.4 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+281.9 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 323.0 633.0 Td (Pub/Sub) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 337.9 608.0 m 337.9 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+423.3 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 447.4 633.0 Td (Cloud Workflows) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 479.3 608.0 m 479.3 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+564.7 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 595.2 633.0 Td (Threat Intel) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 620.7 608.0 m 620.7 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+706.1 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 747.3 633.0 Td (Storage) Tj ET
+BT /F1 8.5 Tf 743.0 623.0 Td (Responder) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 762.1 608.0 m 762.1 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+847.6 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 875.9 633.0 Td (Cloud Storage) Tj ET
+BT /F1 8.5 Tf 897.2 623.0 Td (API) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 903.6 608.0 m 903.6 60.0 l S
+0 0 0 RG
+0.93 0.96 1 rg
+989.0 608.0 112.0 42.0 re B
+0 0 0 rg
+BT /F1 8.5 Tf 1038.6 633.0 Td (SOC) Tj ET
+0.65 0.65 0.65 RG
+0.5 w 1045.0 608.0 m 1045.0 60.0 l S
+0 0 0 RG
+0.9 w 55.0 585.0 m 196.4 585.0 l S
+196.4 585.0 m 189.4 589.0 l 189.4 581.0 l h f
+BT /F1 7.5 Tf 73.2 593.0 Td (Publish storage access event) Tj ET
+0.9 w 196.4 547.0 m 337.9 547.0 l S
+337.9 547.0 m 330.9 551.0 l 330.9 543.0 l h f
+BT /F1 7.5 Tf 229.6 555.0 Td (Route event to queue) Tj ET
+0.9 w 337.9 509.0 m 479.3 509.0 l S
+479.3 509.0 m 472.3 513.0 l 472.3 505.0 l h f
+BT /F1 7.5 Tf 352.3 517.0 Td (Trigger orchestration workflow) Tj ET
+0.95 0.95 0.95 rg
+374.3 453.0 210.0 36.0 re B
+0 0 0 rg
+BT /F1 8 Tf 411.3 474.0 Td (Normalize event, check thresholds,) Tj ET
+BT /F1 8 Tf 459.3 464.0 Td (score risk) Tj ET
+0.9 w 479.3 433.0 m 620.7 433.0 l S
+620.7 433.0 m 613.7 437.0 l 613.7 429.0 l h f
+BT /F1 7.5 Tf 499.4 441.0 Td (Enrich source IP reputation) Tj ET
+[4 3] 0 d
+0.9 w 620.7 395.0 m 479.3 395.0 l S
+[] 0 d
+479.3 395.0 m 486.3 399.0 l 486.3 391.0 l h f
+BT /F1 7.5 Tf 503.1 403.0 Td (Return reputation context) Tj ET
+0.9 w 479.3 357.0 m 762.1 357.0 l S
+762.1 357.0 m 755.1 361.0 l 755.1 353.0 l h f
+BT /F1 7.5 Tf 573.8 365.0 Td (Dispatch storage playbook) Tj ET
+0.9 w 762.1 319.0 m 903.6 319.0 l S
+903.6 319.0 m 896.6 323.0 l 896.6 315.0 l h f
+BT /F1 7.5 Tf 780.4 327.0 Td (Remove risky IAM permissions) Tj ET
+0.9 w 762.1 281.0 m 903.6 281.0 l S
+903.6 281.0 m 896.6 285.0 l 896.6 277.0 l h f
+BT /F1 7.5 Tf 782.2 298.0 Td (Enable uniform bucket level) Tj ET
+BT /F1 7.5 Tf 821.6 289.0 Td (access) Tj ET
+0.9 w 762.1 243.0 m 903.6 243.0 l S
+903.6 243.0 m 896.6 247.0 l 896.6 239.0 l h f
+BT /F1 7.5 Tf 793.5 260.0 Td (Enable versioning and) Tj ET
+BT /F1 7.5 Tf 816.0 251.0 Td (retention) Tj ET
+[4 3] 0 d
+0.9 w 903.6 205.0 m 762.1 205.0 l S
+[] 0 d
+762.1 205.0 m 769.1 209.0 l 769.1 201.0 l h f
+BT /F1 7.5 Tf 791.6 213.0 Td (Confirm access blocked) Tj ET
+0.9 w 762.1 167.0 m 1045.0 167.0 l S
+1045.0 167.0 m 1038.0 171.0 l 1038.0 163.0 l h f
+BT /F1 7.5 Tf 858.6 175.0 Td (Send urgent notification) Tj ET
+
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000242 00000 n 
+0000000312 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+3643
+%%EOF
